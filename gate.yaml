@@ -1,0 +1,60 @@
+# ПЕЧАТЬ 3 — ВРАТА
+# Врата стоят, стражи на месте, но стук не достигает их.
+# Никто не отвечает. Найди, почему врата глухи, и постучи снова.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gate-page
+  labels:
+    quest: seal-3
+data:
+  index.html: |
+    <html>
+      <body style="background:#0a0a0a;color:#33ff33;font-family:monospace;padding:2em">
+        <h1>ПЕЧАТЬ 3 СНЯТА</h1>
+        <p>ФРАГМЕНТ III: cipher</p>
+        <p>KUBE</p>
+      </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gate
+  labels:
+    quest: seal-3
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gate
+  template:
+    metadata:
+      labels:
+        app: gate
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: page
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: page
+          configMap:
+            name: gate-page
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gate-svc
+  labels:
+    quest: seal-3
+spec:
+  selector:
+    app: gatee
+  ports:
+    - port: 80
+      targetPort: 80
